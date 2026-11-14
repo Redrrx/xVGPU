@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+tool_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+repo_root=$(CDPATH= cd -- "$tool_dir/../.." && pwd)
+build_dir=${VGPU_PROBE_BUILD_DIR:-$repo_root/artifacts/build/vgpu-probe}
+
+if [[ ! -x "$build_dir/vgpu_probe" ]]; then
+    printf 'vgpu_probe is not built; run: make -C %s\n' "$tool_dir" >&2
+    exit 127
+fi
+
+caller_dir=$PWD
+args=()
+while (($#)); do
+    case $1 in
+        --out|--verts|--frag-spv|--tex-file)
+            flag=$1
+            shift
+            if (($# == 0)); then
+                printf '%s requires a path\n' "$flag" >&2
+                exit 2
+            fi
+            value=$1
+            if [[ $value != /* ]]; then
+                value=$caller_dir/$value
+            fi
+            args+=("$flag" "$value")
+            ;;
+        *)
+            args+=("$1")
+            ;;
+    esac
+    shift
+done
+
+cd "$build_dir"
+exec ./vgpu_probe "${args[@]}"
