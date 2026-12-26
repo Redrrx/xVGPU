@@ -1,0 +1,11 @@
+// Read neighboring pixel values in groups of four.
+CASE(quad, quad_center, test_interp2, interp, quad_center,
+     "Fine derivatives at center pixels.", FLOAT, .mask_alpha=1, .columns="value dx dy coverage", .vk_only=1),
+CASE(quad, quad_edges, edge_angles, interp, quad_edges,
+     "Fine derivatives at edges pixels.", FLOAT, .mask_alpha=1, .columns="value dx dy coverage", .vk_only=1),
+CASE(quad, quad_helpers, edge_angles, solid, quad_helpers,
+     "Helper lanes next to uncovered pixels.", FLOAT, .draw.subgroup=129, .mask_alpha=1, .columns="helper0 helper1 helper2 helper3", .vk_only=1),
+CASE(quad, quad_lanes, fullscreen, solid, quad_lanes,
+     "Quad neighbor lane IDs.", FLOAT, .draw.subgroup=129, .mask_alpha=1, .columns="lane across down diagonal", .vk_only=1),
+CASE(quad, quad_thin, setup_sliver, interp, quad_thin,
+     "Fine derivatives at thin pixels.", FLOAT, .mask_alpha=1, .columns="value dx dy coverage", .vk_only=1),

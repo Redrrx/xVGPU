@@ -1,0 +1,11 @@
+// Record stencil bytes when depth tests pass or fail.
+CASE(depth_stencil, stencil_z_always, depth_stencil_overlap, depth_plane, depth_read,
+     "Stored stencil after ALWAYS depth testing.", .draw.ds_mode=DS_DEPTH_STENCIL, .draw.ds_d32=1, .draw.read=READ_STENCIL, .draw.clear_depth=.5f, .draw.depth_compare_op=CMP_ALWAYS, .paged=1, .columns="stencil", .vk_only=1),
+CASE(depth_stencil, stencil_z_equal, depth_stencil_overlap, depth_plane, depth_read,
+     "Stored stencil after EQUAL depth testing.", .draw.ds_mode=DS_DEPTH_STENCIL, .draw.ds_d32=1, .draw.read=READ_STENCIL, .draw.clear_depth=.5f, .draw.depth_compare_op=CMP_EQUAL, .paged=1, .columns="stencil", .vk_only=1),
+CASE(depth_stencil, stencil_z_greater, depth_stencil_overlap, depth_plane, depth_read,
+     "Stored stencil after GREATER depth testing.", .draw.ds_mode=DS_DEPTH_STENCIL, .draw.ds_d32=1, .draw.read=READ_STENCIL, .draw.clear_depth=.5f, .draw.depth_compare_op=CMP_GREATER, .paged=1, .columns="stencil", .vk_only=1),
+CASE(depth_stencil, stencil_z_less, depth_stencil_overlap, depth_plane, depth_read,
+     "Stored stencil after LESS depth testing.", .draw.ds_mode=DS_DEPTH_STENCIL, .draw.ds_d32=1, .draw.read=READ_STENCIL, .draw.clear_depth=.5f, .draw.depth_compare_op=CMP_LESS, .paged=1, .columns="stencil", .vk_only=1),
+CASE(depth_stencil, stencil_z_never, depth_stencil_overlap, depth_plane, depth_read,
+     "Stored stencil after NEVER depth testing.", .draw.ds_mode=DS_DEPTH_STENCIL, .draw.ds_d32=1, .draw.read=READ_STENCIL, .draw.clear_depth=.5f, .draw.depth_compare_op=CMP_NEVER, .paged=1, .columns="stencil", .vk_only=1),

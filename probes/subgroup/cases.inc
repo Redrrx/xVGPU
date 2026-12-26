@@ -1,0 +1,11 @@
+// Measure how the GPU groups shader invocations.
+CASE(subgroup, subgroup_ballot, edge_angles, solid, subgroup_ballot,
+     "Active lane ballot including partial edge quads.", .draw.format=FMT_UINT, .draw.subgroup=9, .mask_alpha=1, .columns="bits0 bits1 bits2 bits3", .vk_only=1),
+CASE(subgroup, subgroup_lanes, fullscreen, solid, subgroup_lanes,
+     "Fragment lane ID and subgroup width.", FLOAT, .draw.subgroup=1, .mask_alpha=1, .columns="lane width x y", .vk_only=1),
+CASE(subgroup, subgroup_shuffle, fullscreen, solid, subgroup_shuffle,
+     "Neighbor lane coordinates and invocation ID.", FLOAT, .draw.subgroup=17, .mask_alpha=1, .columns="neighbor_x neighbor_y lane neighbor_lane", .vk_only=1),
+CASE(subgroup, subgroup_sum, fullscreen, solid, subgroup_sum,
+     "Native subgroup reductions and prefix sums.", FLOAT, .draw.subgroup=5, .mask_alpha=1, .columns="sum inclusive exclusive lane", .vk_only=1),
+CASE(subgroup, subgroup_vote, fullscreen, solid, subgroup_vote,
+     "Subgroup votes on a checkerboard.", FLOAT, .draw.subgroup=3, .mask_alpha=1, .columns="any all equal elected", .vk_only=1),
