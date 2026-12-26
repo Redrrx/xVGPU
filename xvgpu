@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+# Capture Linux GPU results by probe or family, or print a capture as values and bits.
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import struct
+import subprocess
+import sys
+
+APIS = ('vulkan', 'gles', 'opencl')
+ROOT = Path(__file__).resolve().parent
+BUILD = Path(os.getenv('VGPU_PROBE_BUILD_DIR', ROOT / 'build')).resolve()
+
+
+def executable(api):
+    path = BUILD / api
+    if not path.is_file():
+        sys.exit(f'Missing {api} probes. Run make -C "{ROOT}" {api}')
+    return path
+
+
+def catalog(apis):
+    rows = set()
+    for api in apis:
+        text = subprocess.check_output([executable(api), '--list'], text=True)
+        rows.update(text.splitlines())
+    return sorted(rows)
+
+
+def values(path, start, count):
+    info = json.loads(Path(str(path) + '.json').read_text())
+    names = info['columns'].split()
+    endian = '<' if info['byte_order'] == 'little' else '>'
+    code = {'u8':'B', 'u16':'H', 'u32':'I', 'f16':'e', 'f32':'f'}[info['type']]
+    row = struct.Struct(endian + code * len(names))
+    bits = struct.Struct(endian + {'B':'B', 'H':'H', 'I':'I', 'e':'H', 'f':'I'}[code] * len(names))
+    digits = 2 * struct.calcsize(code)
+    width = info['width']
+    end = width * info['height']
+    if count is not None:
+        end = min(end, start + count)
+    print('index', 'x', 'y', *names, *(name + '_bits' for name in names), sep='\t')
+    with path.open('rb') as fp:
+        fp.seek(start * row.size)
+        for i in range(start, end):
+            data = fp.read(row.size)
+            if len(data) != row.size:
+                sys.exit(f'Truncated capture at record {i}')
+            print(i, i % width, i // width, *row.unpack(data),
+                  *(f'0x{b:0{digits}x}' for b in bits.unpack(data)), sep='\t')
+
+
+def command(api, name, out, opts):
+    exe = executable(api)
+    if api == 'opencl':
+        if opts or not name:
+            sys.exit('OpenCL probes use fixed inputs. Specify --test NAME --out FILE.')
+        return [exe, name, out]
+    return [exe, *(['--test', name] if name else []), '--out', out, *opts]
+
+
+def main():
+    if not sys.platform.startswith('linux'):
+        sys.exit('xVGPU requires Linux')
+    parser = argparse.ArgumentParser(description='Capture raw GPU data. FILE.json describes the binary FILE.',
+        epilog='Example: ./xvgpu --api vulkan --test setup_product --page 2 --out data.raw')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--list', nargs='?', const='all', choices=('all', *APIS))
+    modes.add_argument('--test', metavar='NAME')
+    modes.add_argument('--group', metavar='FAMILY', help='write OUT/API/FAMILY/NAME.raw for a family or all')
+    modes.add_argument('--values', metavar='FILE', type=Path, help='print tab-separated values and raw bit patterns')
+    parser.add_argument('--start', type=int, default=0, help='first record for --values')
+    parser.add_argument('--count', type=int, help='record count for --values')
+    parser.add_argument('--api', choices=APIS)
+    parser.add_argument('--device', metavar='PCI', help='require a Linux PCI address such as 0000:03:00.0')
+    parser.add_argument('--page', type=int, help='select an input sweep page (0..65535)')
+    parser.add_argument('--out', type=Path, help='raw file or group output directory')
+    for key in ('format','msaa','sample','verts','shader','frag-spv','tex-size','tex-file','depth-format'):
+        parser.add_argument('--'+key)
+    a = parser.parse_args()
+    if a.list:
+        targets = APIS if a.list == 'all' and not a.api else [a.api or a.list]
+        print(*catalog(targets), sep='\n')
+        return
+    if a.values:
+        if a.start < 0 or (a.count is not None and a.count < 0):
+            parser.error('record offsets and counts cannot be negative')
+        return values(a.values, a.start, a.count)
+    if not a.out or not (a.test or a.group or a.verts):
+        parser.error('choose --test NAME or --group FAMILY and specify --out')
+    if a.device:
+        if not re.fullmatch(r'[\da-fA-F]{4}:[\da-fA-F]{2}:[\da-fA-F]{2}\.[0-7]', a.device):
+            parser.error('expected a PCI address in domain:bus:device.function form')
+        os.environ['XVGPU_PCI'] = a.device.lower()
+        os.environ.pop('DRI_PRIME', None)
+    if a.page is not None:
+        if not 0 <= a.page <= 65535 or a.group:
+            parser.error('--page requires a single sweep and a page from 0 to 65535')
+        os.environ['XVGPU_PAGE'] = str(a.page)
+    api = a.api or ('opencl' if (a.test or '').startswith('dump_') or a.group == 'ptx' else
+                    'gles' if (a.test or '').startswith('gles_') or a.test == 'dither_ramp' or a.test == 'blend_dither' else 'vulkan')
+    if api == 'gles':
+        os.environ.setdefault('EGL_PLATFORM','surfaceless')
+    opts = []
+    for key in ('format','msaa','sample','verts','shader','frag_spv','tex_size','tex_file','depth_format'):
+        v = getattr(a,key)
+        if v is not None:
+            opts.extend(['--'+key.replace('_','-'), str(Path(v).resolve()) if key in ('verts','frag_spv','tex_file') else v])
+    out = a.out.resolve()
+    if a.msaa is not None and a.msaa not in ('0','4','8'):
+        parser.error('--msaa must be 0, 4 or 8')
+    if a.group:
+        tasks = [r.split('\t',2)[:2] for r in catalog([api])]
+        tasks = [(g,n) for g,n in tasks if a.group in ('all',g)]
+        if not tasks:
+            parser.error(f'no {api} probes in {a.group}')
+        failures = 0
+        for group,name in tasks:
+            if name=='envtri' and not os.getenv('VGPU_TRI') and not a.verts:
+                print('envtri requires VGPU_TRI or --verts',file=sys.stderr)
+                continue
+            dest = out/api/group/(name+'.raw')
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            per_slot = name == 'sample_positions' or group == 'sample_shading'
+            slots = range(int(a.msaa or 4)) if per_slot and a.sample is None and a.msaa!='0' else [None]
+            for slot in slots:
+                target = dest if slot is None else dest.with_suffix(f'.s{slot}.raw')
+                flags = opts if slot is None else opts + ['--sample',str(slot)]
+                result = subprocess.run(command(api,name,target,flags),cwd=BUILD)
+                if result.returncode == 77:
+                    print(f'{name}: unsupported on this device',file=sys.stderr)
+                elif result.returncode:
+                    failures += 1
+                    print(f'{name}: capture failed ({result.returncode})',file=sys.stderr)
+        return int(failures != 0)
+    cmd = command(api,a.test,out,opts)
+    os.chdir(BUILD)
+    os.execv(cmd[0],cmd)
+
+
+if __name__ == '__main__':
+    signal.signal(signal.SIGPIPE,signal.SIG_DFL)
+    sys.exit(main())
