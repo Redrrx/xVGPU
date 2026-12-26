@@ -1,0 +1,13 @@
+// Vary the bits of two floats and record their product.
+CASE(multiplier, delta_product, fullscreen, solid, delta_product,
+     "Changing one factor at a fixed partner.", FLOAT, .paged=1, .columns="x y product residual"),
+CASE(multiplier, mul_carry_chain, fullscreen, solid, mul_carry_chain,
+     "Mantissa carry lengths and signed products.", FLOAT, .paged=1, .columns="x y product residual", .opencl=1),
+CASE(multiplier, mul_exponent_pairs, fullscreen, solid, mul_exponent_pairs,
+     "Crossed operand exponents at fixed mantissas.", FLOAT, .paged=1, .columns="x y product residual", .opencl=1),
+CASE(multiplier, mul_pair_grid, fullscreen, solid, mul_pair_grid,
+     "Independent 16-bit mantissa sweeps on both factors.", FLOAT, .paged=1, .columns="x y product residual", .opencl=1),
+CASE(multiplier, mul_single_bits, fullscreen, solid, mul_single_bits,
+     "Products of sparse mantissas at each bit position.", FLOAT, .paged=1, .columns="x y product residual", .opencl=1),
+CASE(multiplier, unit_divisor, fullscreen, solid, unit_divisor,
+     "Reciprocal multiplication at full mantissa resolution.", FLOAT, .paged=1, .columns="x y product residual"),

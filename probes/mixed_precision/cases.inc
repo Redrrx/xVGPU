@@ -1,0 +1,11 @@
+// Measure rounding when switching between FP16 and FP32.
+CASE(mixed_precision, half_accumulate, fullscreen, solid, half_accumulate,
+     "Half product and half accumulation chains.", HALF, .paged=1, .columns="a b sum product", .vk_only=1),
+CASE(mixed_precision, half_inputs, fullscreen, solid, half_inputs,
+     "Half inputs multiplied into a float accumulator.", HALF, .paged=1, .columns="a b fp32_sum narrowed", .vk_only=1),
+CASE(mixed_precision, half_pairs, fullscreen, solid, half_pairs,
+     "Two half products with opposite signs.", HALF, .paged=1, .columns="positive negative fma0 fma1", .vk_only=1),
+CASE(mixed_precision, mixed_dot, fullscreen, solid, mixed_dot,
+     "Half products accumulated in float.", HALF, .paged=1, .columns="dot16 dot32 half_product_sum a", .vk_only=1),
+CASE(mixed_precision, narrow_steps, fullscreen, solid, narrow_steps,
+     "Round to half at successive multiply-add stages.", HALF, .paged=1, .columns="a b product sum", .vk_only=1),
