@@ -1,0 +1,13 @@
+// Test how texture samples pass a depth comparison.
+CASE(comparison, pcf_d16, texture_quad, tex, pcf_d16,
+     "D16 filtered depth comparisons.", TEX(LINEAR), FLOAT, .fixed_size=16, .draw.image=IMAGE_D16, .columns="visibility reference u v"),
+CASE(comparison, pcf_d32, texture_quad, tex, pcf_d32,
+     "D32 filtered depth comparisons.", TEX(LINEAR), FLOAT, .fixed_size=16, .draw.image=IMAGE_D32, .columns="visibility reference u v"),
+CASE(comparison, point_d16, texture_quad, tex, point_d16,
+     "D16 nearest depth comparisons.", TEX(NEAREST), FLOAT, .fixed_size=16, .draw.image=IMAGE_D16, .columns="visibility reference u v"),
+CASE(comparison, point_d32, texture_quad, tex, point_d32,
+     "D32 nearest depth comparisons.", TEX(NEAREST), FLOAT, .fixed_size=16, .draw.image=IMAGE_D32, .columns="visibility reference u v"),
+CASE(comparison, shadow_gather_d16, texture_quad, tex, shadow_gather_d16,
+     "D16 depth comparison gather on four texels.", TEX(NEAREST), FLOAT, .fixed_size=16, .draw.image=IMAGE_D16, .columns="tap0 tap1 tap2 tap3"),
+CASE(comparison, shadow_gather_d32, texture_quad, tex, shadow_gather_d32,
+     "D32 depth comparison gather on four texels.", TEX(NEAREST), FLOAT, .fixed_size=16, .draw.image=IMAGE_D32, .columns="tap0 tap1 tap2 tap3"),

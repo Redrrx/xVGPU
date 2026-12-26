@@ -1,0 +1,11 @@
+// Read four neighboring texels in the order the GPU returns them.
+CASE(gather, gather_alpha, texture_quad, tex, gather_alpha,
+     "Gather the alpha channel in native tap order.", TEX(NEAREST), FLOAT, .fixed_size=16, .draw.source=SOURCE_DECODE, .columns="tap0 tap1 tap2 tap3"),
+CASE(gather, gather_blue, texture_quad, tex, gather_blue,
+     "Gather the blue channel in native tap order.", TEX(NEAREST), FLOAT, .fixed_size=16, .draw.source=SOURCE_DECODE, .columns="tap0 tap1 tap2 tap3"),
+CASE(gather, gather_green, texture_quad, tex, gather_green,
+     "Gather the green channel in native tap order.", TEX(NEAREST), FLOAT, .fixed_size=16, .draw.source=SOURCE_DECODE, .columns="tap0 tap1 tap2 tap3"),
+CASE(gather, gather_offset, texture_quad, tex, gather_offset,
+     "Gather at a signed texel offset.", TEX(NEAREST), FLOAT, .fixed_size=16, .draw.source=SOURCE_DECODE, .columns="tap0 tap1 tap2 tap3"),
+CASE(gather, gather_red, texture_quad, tex, gather_red,
+     "Gather the red channel in native tap order.", TEX(NEAREST), FLOAT, .fixed_size=16, .draw.source=SOURCE_DECODE, .columns="tap0 tap1 tap2 tap3"),

@@ -1,0 +1,13 @@
+// Read colors from packed pixel formats.
+CASE(packed, decode_r11g11b10, texture_quad, tex, packed_decode,
+     "B10G11R11_UFLOAT_PACK32 sampled as floats.", TEX(NEAREST), FLOAT, .fixed_size=256, .draw.image=IMAGE_R11G11B10, .paged=1, .vk_only=1),
+CASE(packed, decode_rgb10a2, texture_quad, tex, packed_decode,
+     "A2B10G10R10_UNORM_PACK32 sampled as floats.", TEX(NEAREST), FLOAT, .fixed_size=256, .draw.image=IMAGE_RGB10A2, .paged=1, .vk_only=1),
+CASE(packed, decode_rgb565, texture_quad, tex, packed_decode,
+     "R5G6B5_UNORM_PACK16 sampled as floats.", TEX(NEAREST), FLOAT, .fixed_size=256, .draw.image=IMAGE_RGB565, .vk_only=1),
+CASE(packed, decode_rgb5a1, texture_quad, tex, packed_decode,
+     "R5G5B5A1_UNORM_PACK16 sampled as floats.", TEX(NEAREST), FLOAT, .fixed_size=256, .draw.image=IMAGE_RGB5A1, .vk_only=1),
+CASE(packed, decode_rgb9e5, texture_quad, tex, packed_decode,
+     "E5B9G9R9_UFLOAT_PACK32 sampled as floats.", TEX(NEAREST), FLOAT, .fixed_size=256, .draw.image=IMAGE_RGB9E5, .paged=1, .vk_only=1),
+CASE(packed, decode_rgba4, texture_quad, tex, packed_decode,
+     "R4G4B4A4_UNORM_PACK16 sampled as floats.", TEX(NEAREST), FLOAT, .fixed_size=256, .draw.image=IMAGE_RGBA4, .vk_only=1),
