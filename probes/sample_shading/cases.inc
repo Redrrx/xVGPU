@@ -1,0 +1,13 @@
+// Vary how many samples share one shader run.
+CASE(sample_shading, shade_full, fullscreen, solid, shading_rate,
+     "Fragment inputs at 100% minimum sample shading.", MS, FLOAT, .draw.shading_fraction=1.0f, .columns="x y mask front"),
+CASE(sample_shading, shade_half, fullscreen, solid, shading_rate,
+     "Fragment inputs at 50% minimum sample shading.", MS, FLOAT, .draw.shading_fraction=0.5f, .columns="x y mask front"),
+CASE(sample_shading, shade_quarter, fullscreen, solid, shading_rate,
+     "Fragment inputs at 25% minimum sample shading.", MS, FLOAT, .draw.shading_fraction=0.25f, .columns="x y mask front"),
+CASE(sample_shading, shade_three_quarters, fullscreen, solid, shading_rate,
+     "Fragment inputs at 75% minimum sample shading.", MS, FLOAT, .draw.shading_fraction=0.75f, .columns="x y mask front"),
+CASE(sample_shading, shaded_edges, edge_angles, solid, shading_rate,
+     "Fractional invocation masks at slanted edges.", MS, FLOAT, .mask_alpha=1, .draw.shading_fraction=.5f, .columns="x y mask front"),
+CASE(sample_shading, shaded_slivers, setup_sliver, solid, shading_rate,
+     "Fractional invocation masks at thin triangles.", MS, FLOAT, .mask_alpha=1, .draw.shading_fraction=.5f, .columns="x y mask front"),
